@@ -24,6 +24,8 @@ public sealed class PoliteHttpClient : IDisposable
     /// <summary>重試或等待時的訊息輸出，預設寫到主控台。</summary>
     public Action<string> Log { get; init; } = Console.WriteLine;
 
+    public Lang Lang { get; init; } = Lang.Zh;
+
     public PoliteHttpClient(HttpMessageHandler? handler = null)
     {
         _http = handler is null ? new HttpClient() : new HttpClient(handler);
@@ -68,7 +70,9 @@ public sealed class PoliteHttpClient : IDisposable
     {
         // 指數退避：base、base×2、base×4
         var delay = RetryBaseDelay * Math.Pow(2, attempt);
-        Log($"  ! {reason}，{delay.TotalSeconds:0.#} 秒後重試（第 {attempt + 1}/{MaxRetries} 次）：{url}");
+        Log(Lang.T(
+            $"  ! {reason}，{delay.TotalSeconds:0.#} 秒後重試（第 {attempt + 1}/{MaxRetries} 次）：{url}",
+            $"  ! {reason}, retrying in {delay.TotalSeconds:0.#} s (attempt {attempt + 1}/{MaxRetries}): {url}"));
         return Task.Delay(delay, ct);
     }
 

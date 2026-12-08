@@ -5,19 +5,24 @@ namespace ScraperDemo;
 /// <summary>把擷取結果輸出成格式化的 Excel。</summary>
 public static class ExcelExporter
 {
-    public static void Export(IReadOnlyList<Book> books, string path, bool includeStockCount, DateTime crawledAt)
+    public static void Export(IReadOnlyList<Book> books, string path, bool includeStockCount, DateTime crawledAt, Lang? lang = null)
     {
+        lang ??= Lang.Zh;
         using var workbook = new XLWorkbook();
-        WriteBooksSheet(workbook.AddWorksheet("書籍清單"), books, includeStockCount);
-        WriteSummarySheet(workbook.AddWorksheet("摘要"), books, crawledAt);
+        WriteBooksSheet(workbook.AddWorksheet(lang.T("書籍清單", "Books")), books, includeStockCount, lang);
+        WriteSummarySheet(workbook.AddWorksheet(lang.T("摘要", "Summary")), books, crawledAt, lang);
         workbook.SaveAs(path);
     }
 
-    private static void WriteBooksSheet(IXLWorksheet ws, IReadOnlyList<Book> books, bool includeStockCount)
+    private static void WriteBooksSheet(IXLWorksheet ws, IReadOnlyList<Book> books, bool includeStockCount, Lang lang)
     {
-        var headers = new List<string> { "#", "書名", "價格 (£)", "評分", "星等", "庫存狀態" };
-        if (includeStockCount) headers.Add("庫存數量");
-        headers.Add("網址");
+        var headers = new List<string>
+        {
+            "#", lang.T("書名", "Title"), lang.T("價格 (£)", "Price (£)"), lang.T("評分", "Rating"),
+            lang.T("星等", "Stars"), lang.T("庫存狀態", "Availability"),
+        };
+        if (includeStockCount) headers.Add(lang.T("庫存數量", "Stock Qty"));
+        headers.Add(lang.T("網址", "URL"));
 
         for (var c = 0; c < headers.Count; c++)
             ws.Cell(1, c + 1).Value = headers[c];
@@ -58,7 +63,8 @@ public static class ExcelExporter
         // 數字格式與對齊
         ws.Column(3).Style.NumberFormat.Format = "#,##0.00";
         ws.Column(4).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-        ws.Column(5).Style.Font.FontColor = XLColor.FromHtml("#C65911");
+        if (books.Count > 0)
+            ws.Range(2, 5, lastRow, 5).Style.Font.FontColor = XLColor.FromHtml("#C65911");
 
         ws.Columns(1, lastCol).AdjustToContents();
         foreach (var column in ws.Columns(1, lastCol))
@@ -72,17 +78,17 @@ public static class ExcelExporter
         if (ws.Column(lastCol).Width > 50) ws.Column(lastCol).Width = 50;
     }
 
-    private static void WriteSummarySheet(IXLWorksheet ws, IReadOnlyList<Book> books, DateTime crawledAt)
+    private static void WriteSummarySheet(IXLWorksheet ws, IReadOnlyList<Book> books, DateTime crawledAt, Lang lang)
     {
         var rows = new (string Label, XLCellValue Value, string? Format)[]
         {
-            ("擷取時間", crawledAt, "yyyy-mm-dd hh:mm:ss"),
-            ("資料來源", "https://books.toscrape.com", null),
-            ("書籍總數", books.Count, "#,##0"),
-            ("平均價格 (£)", books.Count > 0 ? books.Average(b => b.Price) : 0m, "#,##0.00"),
-            ("最高價格 (£)", books.Count > 0 ? books.Max(b => b.Price) : 0m, "#,##0.00"),
-            ("最低價格 (£)", books.Count > 0 ? books.Min(b => b.Price) : 0m, "#,##0.00"),
-            ("5 星書籍數", books.Count(b => b.Rating == 5), "#,##0"),
+            (lang.T("擷取時間", "Scraped at"), crawledAt, "yyyy-mm-dd hh:mm:ss"),
+            (lang.T("資料來源", "Source"), "https://books.toscrape.com", null),
+            (lang.T("書籍總數", "Total books"), books.Count, "#,##0"),
+            (lang.T("平均價格 (£)", "Average price (£)"), books.Count > 0 ? books.Average(b => b.Price) : 0m, "#,##0.00"),
+            (lang.T("最高價格 (£)", "Highest price (£)"), books.Count > 0 ? books.Max(b => b.Price) : 0m, "#,##0.00"),
+            (lang.T("最低價格 (£)", "Lowest price (£)"), books.Count > 0 ? books.Min(b => b.Price) : 0m, "#,##0.00"),
+            (lang.T("5 星書籍數", "5-star books"), books.Count(b => b.Rating == 5), "#,##0"),
         };
 
         for (var i = 0; i < rows.Length; i++)

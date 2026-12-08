@@ -19,30 +19,30 @@ This tool does it all in one run: **scrape → clean → export a formatted Exce
 ## Sample run
 
 ```text
-開始擷取 https://books.toscrape.com/catalogue/page-1.html
-頁數上限：3｜詳細頁庫存：是｜請求間隔 1 秒
+Scraping https://books.toscrape.com/catalogue/page-1.html
+Page limit: 3 | Stock from detail pages: yes | Delay between requests: 1 s
 
-[第  1 頁] 取得 20 本，累計 20 本
-[第  2 頁] 取得 20 本，累計 40 本
-[第  3 頁] 取得 20 本，累計 60 本
+[Page  1] 20 books, 20 in total
+[Page  2] 20 books, 40 in total
+[Page  3] 20 books, 60 in total
 
-抓取 60 本書的詳細頁庫存（約需 60 秒）…
-  詳細頁 20/60
-  詳細頁 40/60
-  詳細頁 60/60
+Getting stock from 60 detail pages (about 60 s)...
+  Detail page 20/60
+  Detail page 40/60
+  Detail page 60/60
 
-完成：60 本書，耗時 01:04
-輸出檔案：books.xlsx
+Done: 60 books in 01:04
+Output file: books.xlsx
 ```
 
 The resulting `books.xlsx`:
 
-![books.xlsx book list sheet (first 15 rows)](docs/images/scraper-excel.png)
+![books.xlsx book list sheet (first 15 rows)](docs/images/en/scraper-excel.png)
 
 | Sheet | Contents |
 |---|---|
-| 書籍清單 (Book list) | Title, price, rating (number + ★), stock status, stock quantity, and a clickable URL; header row frozen, filters enabled, column widths auto-fitted |
-| 摘要 (Summary) | Scrape time, total number of books, average / highest / lowest price, number of 5-star books |
+| Books | Title, price, rating (number + ★), stock status, stock quantity, and a clickable URL; header row frozen, filters enabled, column widths auto-fitted |
+| Summary | Scrape time, total number of books, average / highest / lowest price, number of 5-star books |
 
 ## Key features
 
@@ -51,7 +51,7 @@ The resulting `books.xlsx`:
 - **Automatic pagination**: follows the "next page" link to the last page, or limit the number of pages with `--pages`
 - **Data cleaning**: prices converted to numbers, star ratings converted to 1–5, and the "Â£" garbled text caused by the site's encoding is handled
 - **Interruptions don't waste work**: pressing Ctrl+C stops the scrape, but the data already collected is still saved to Excel
-- **Tested**: 15 unit tests cover the parsing logic and the retry mechanism
+- **Tested**: 17 unit tests cover the parsing logic, the retry mechanism and the Excel export
 
 ## How to run
 
@@ -62,10 +62,10 @@ git clone https://github.com/Marc-YULIN/scraper-demo.git
 cd scraper-demo
 
 # Scrape the first 3 pages (about 3 seconds)
-dotnet run --project src/ScraperDemo -- --pages 3
+dotnet run --project src/ScraperDemo -- --lang en --pages 3
 
 # Scrape the first 2 pages and open each book's detail page to get the stock quantity
-dotnet run --project src/ScraperDemo -- --pages 2 --details --output sample.xlsx
+dotnet run --project src/ScraperDemo -- --lang en --pages 2 --details --output sample.xlsx
 
 # Run the tests
 dotnet test
@@ -76,6 +76,7 @@ dotnet test
 | `--pages <N>` | Scrape only the first N pages (20 books per page); by default all 50 pages are scraped |
 | `--details` | Open each book's detail page to get the "stock quantity"; adds 1 second per book |
 | `--output <file name>` | Output file name; defaults to `books.xlsx` |
+| `--lang <zh\|en>` | Language of the Excel file and messages; defaults to `zh` (Chinese) |
 
 ## Project structure
 
